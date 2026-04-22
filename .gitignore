@@ -10,6 +10,8 @@ Thumbs.db
 ### Docker ###
 .env
 .env.local
+aliases.ps1
+/tickets/
 
 ### Symfony (backend) ###
 /backend/vendor/
