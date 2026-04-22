@@ -1,0 +1,91 @@
+# docker-compose.yml (raíz del monorepo)
+# Compatible con Docker Compose v2 (sin "version", sin "include")
+# Estrategia: definimos aquí TODOS los servicios, incluyendo los de
+# symfony-docker, para evitar problemas de "include" en Windows.
+
+services:
+
+  # ── Symfony / FrankenPHP (de symfony-docker) ──────────────
+  php:
+    build:
+      context: ./backend
+      target: frankenphp_dev
+    env_file:
+      - ./backend/.env
+    restart: unless-stopped
+    environment:
+      SERVER_NAME: ${SERVER_NAME:-localhost}
+      APP_ENV: ${APP_ENV:-dev}
+      APP_SECRET: ${APP_SECRET:?Debes definir APP_SECRET en .env}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@database:5432/${POSTGRES_DB:-app}?serverVersion=16&charset=utf8
+      MERCURE_URL: ${MERCURE_URL:-http://php/.well-known/mercure}
+      MERCURE_PUBLIC_URL: ${MERCURE_PUBLIC_URL:-https://localhost/.well-known/mercure}
+      MERCURE_JWT_SECRET: ${MERCURE_JWT_SECRET:-!ChangeThisMercureHubJWTSecretKey!}
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+      - ./backend:/app
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    networks:
+      - monorepo_net
+
+  # ── PostgreSQL ────────────────────────────────────────────
+  database:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      - monorepo_net
+
+  # ── Vue / Vite dev server ─────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    environment:
+      - VITE_API_URL=${VITE_API_URL:-https://localhost}
+      - VITE_SERVICE_URL=${VITE_SERVICE_URL:-http://localhost:3001}
+    networks:
+      - monorepo_net
+    depends_on:
+      - php
+
+  # ── Express microservice ──────────────────────────────────
+  api-service:
+    build:
+      context: ./services/ExpressJs
+      dockerfile: Dockerfile
+    volumes:
+      - ./services/ExpressJs:/app
+      - /app/node_modules
+    ports:
+      - "${SERVICE_PORT:-3001}:3001"
+    environment:
+      - NODE_ENV=${NODE_ENV:-development}
+      - SYMFONY_INTERNAL_URL=http://php
+    networks:
+      - monorepo_net
+    depends_on:
+      - php
+
+networks:
+  monorepo_net:
+    driver: bridge
+
+volumes:
+  db_data:
+  caddy_data:
+  caddy_config:
