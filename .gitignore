@@ -8,6 +8,7 @@ Thumbs.db
 *.swo
 
 ### Docker ###
+.env
 .env.local
 
 ### Symfony (backend) ###
@@ -17,6 +18,8 @@ Thumbs.db
 /backend/public/build/
 /backend/config/secrets/*.php
 /backend/config/secrets/*.gpg
+/backend/.env
+/backend/.env.dev
 /backend/.env.local
 /backend/.env.local.php
 /backend/.env.*.local
@@ -30,12 +33,14 @@ yarn-error.log*
 
 ### Vue / Vite (frontend) ###
 /frontend/dist/
+/frontend/.env
 /frontend/.env.local
 /frontend/.env.*.local
 /frontend/.vite-inspect
 
 ### ExpressJs (services/ExpressJs) ###
 /services/ExpressJs/dist/
+/services/ExpressJs/.env
 /services/ExpressJs/.env.local
 
 ### Tests ###
