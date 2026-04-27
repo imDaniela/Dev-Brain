@@ -18,6 +18,7 @@ final class Version20250423120000_CreateUserTable extends AbstractMigration
     {
         $this->addSql('CREATE TABLE users (
             id SERIAL NOT NULL PRIMARY KEY,
+            username VARCHAR(255),
             email VARCHAR(180) NOT NULL UNIQUE,
             password VARCHAR(255) NOT NULL,
             created_at TIMESTAMP(0) WITHOUT TIME ZONE NOT NULL,
