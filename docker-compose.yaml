@@ -17,10 +17,11 @@ services:
       SERVER_NAME: ${SERVER_NAME:-localhost}
       APP_ENV: ${APP_ENV:-dev}
       APP_SECRET: ${APP_SECRET:?Debes definir APP_SECRET en .env}
-      DATABASE_URL: postgresql://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD:-app}@database:5432/${POSTGRES_DB:-app}?serverVersion=16&charset=utf8
+      DATABASE_URL: postgresql://${POSTGRES_USER:-danielaLeal}:${POSTGRES_PASSWORD:-vdigs374trka}@database:5432/${POSTGRES_DB:-dev_brain}?serverVersion=16&charset=utf8
       MERCURE_URL: ${MERCURE_URL:-http://php/.well-known/mercure}
       MERCURE_PUBLIC_URL: ${MERCURE_PUBLIC_URL:-https://localhost/.well-known/mercure}
       MERCURE_JWT_SECRET: ${MERCURE_JWT_SECRET:-!ChangeThisMercureHubJWTSecretKey!}
+      XDEBUG_MODE: ${XDEBUG_MODE:-debug}
     volumes:
       - caddy_data:/data
       - caddy_config:/config
@@ -29,6 +30,7 @@ services:
       - "80:80"
       - "443:443"
       - "443:443/udp"
+      - "9003:9003"
     networks:
       - monorepo_net
 
@@ -36,10 +38,12 @@ services:
   database:
     image: postgres:16-alpine
     restart: unless-stopped
+    ports:
+      - "${DB_PORT:-5432}:5432"
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-app}
-      POSTGRES_USER: ${POSTGRES_USER:-app}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+      POSTGRES_DB: ${POSTGRES_DB:-dev_brain}
+      POSTGRES_USER: ${POSTGRES_USER:-danielaLeal}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vdigs374trka}
     volumes:
       - db_data:/var/lib/postgresql/data
     networks:
