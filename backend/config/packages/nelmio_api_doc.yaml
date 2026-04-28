@@ -1,7 +1,62 @@
 # config/packages/nelmio_api_doc.yaml
 nelmio_api_doc:
-    areas:
-        path_patterns: # an array of regexps (document only routes under /api, except /api/doc)
-            - ^/api(?!/doc$)
-        host_patterns: # document only routes with a host of the form api.*
-            - ^api\.
+    documentation:
+        info:
+            title: Dev Brain
+            description: API documentation for the Dev Brain
+            version: 1.0.0
+        areas:
+            path_patterns:
+                - ^/api(?!/doc$)
+        components:
+            schemas:
+                UserDTO:
+                    type: object
+                    properties:
+                        id:
+                            type: integer
+                            description: Unique identifier of the user
+                            example: 1
+                        username:
+                            type: string
+                            description: Optional username
+                            example: "johndoe"
+                            nullable: true
+                        email:
+                            type: string
+                            format: email
+                            description: User email address
+                            example: "user@example.com"
+                        createdAt:
+                            type: string
+                            format: date-time
+                            description: Creation timestamp
+                            example: "2024-01-15T10:30:00+00:00"
+                        updatedAt:
+                            type: string
+                            format: date-time
+                            description: Last update timestamp
+                            example: "2024-01-15T10:30:00+00:00"
+                ApiSuccessResponse:
+                    type: object
+                    properties:
+                        message:
+                            type: string
+                            description: Success message
+                            example: "User retrieved successfully"
+                        data:
+                            type: object
+                            description: Response data (can be object or array)
+                            nullable: true
+                ApiErrorResponse:
+                    type: object
+                    properties:
+                        message:
+                            type: string
+                            description: Error message
+                            example: "User not found"
+                        data:
+                            type: object
+                            description: Additional error details (usually null for errors)
+                            nullable: true
+                            example: null

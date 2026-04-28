@@ -18,6 +18,54 @@ services:
     # this creates a service per class whose id is the fully-qualified class name
     App\:
         resource: '../src/'
+        exclude:
+            - '../src/User/Infrastructure/Security/IsAuthenticated.php'
+            - '../src/Shared/Infrastructure/Request/AbstractRequest.php'
+
+    App\User\Domain\Repository\UserRepositoryInterface: '@App\User\Infrastructure\Repository\DoctrineUserRepository'
+
+    # Command handlers - tagged for command_bus
+    App\User\Application\Command\LoginCommandHandler:
+        arguments:
+            $jwtSecret: '%env(JWT_SECRET)%'
+        tags:
+            - { name: messenger.message_handler, bus: command_bus }
+
+    App\User\Application\Command\CreateUserCommandHandler:
+        tags:
+            - { name: messenger.message_handler, bus: command_bus }
+
+    App\User\Application\Command\UpdateUserCommandHandler:
+        tags:
+            - { name: messenger.message_handler, bus: command_bus }
+
+    App\User\Application\Command\DeleteUserCommandHandler:
+        tags:
+            - { name: messenger.message_handler, bus: command_bus }
+
+    # Query handlers - tagged for query_bus
+    App\User\Application\Query\GetUserByIdQueryHandler:
+        tags:
+            - { name: messenger.message_handler, bus: query_bus }
+
+    App\User\Application\Query\GetAllUsersQueryHandler:
+        tags:
+            - { name: messenger.message_handler, bus: query_bus }
+
+    # Security services
+    App\User\Infrastructure\Security\JwtValidator:
+        arguments:
+            $secret: '%env(JWT_SECRET)%'
+
+    # User exception subscriber
+    App\User\Infrastructure\EventSubscriber\UserExceptionSubscriber:
+        tags:
+            - { name: kernel.event_subscriber }
+
+    # Request argument resolver for automatic validation
+    App\Shared\Infrastructure\Request\RequestArgumentResolver:
+        tags:
+            - { name: controller.argument_value_resolver, priority: 50 }
 
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
