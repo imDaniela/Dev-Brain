@@ -18,8 +18,9 @@ XDEBUG_MODE=develop,debug docker compose up --wait
 
 On Windows:
 
-```console
-set XDEBUG_MODE=develop,debug&& docker compose up --wait&set XDEBUG_MODE=
+```powershell
+# Use host.docker.internal to ensure the container can reach your Windows host
+set XDEBUG_MODE=develop,debug&& set XDEBUG_CONFIG="client_host=host.docker.internal"&& docker compose up --wait&set XDEBUG_MODE=&set XDEBUG_CONFIG=
 ```
 
 ## Debugging with Xdebug and PhpStorm
@@ -33,7 +34,7 @@ First, [create a PHP debug remote server configuration](https://www.jetbrains.co
    - Port: `443`
    - Debugger: `Xdebug`
    - Check `Use path mappings`
-   - Absolute path on the server: `/app`
+   - Map the `backend` folder to the absolute path on the server: `/app`
 
 You can now use the debugger!
 
@@ -72,8 +73,9 @@ You can now use the debugger!
          "name": "Debug PHP",
          "type": "php",
          "request": "launch",
+         "hostname": "0.0.0.0",
          "pathMappings": {
-           "/app": "${workspaceFolder}"
+           "/app": "${workspaceFolder}/backend"
          }
        }
      ]
