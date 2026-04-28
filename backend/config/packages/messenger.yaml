@@ -1,0 +1,16 @@
+framework:
+    messenger:
+        default_bus: command_bus
+        buses:
+            command_bus:
+                middleware:
+                    - validation
+            query_bus:
+                middleware:
+                    - validation
+        transports:
+            sync: 'sync://'
+
+        routing:
+            App\User\Application\Command\*: sync
+            App\User\Application\Query\*: sync
